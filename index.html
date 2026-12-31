@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daderkaart</title>
+<link href="fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#1b1210;--paper:#fff8ea;--yel:#ffe36b;--red:#d9242c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{background:#1c2b33 radial-gradient(rgba(255,255,255,.06) 1.2px,transparent 1.4px) 0 0/7px 7px;color:var(--paper);font:16px/1.45 Nunito,system-ui,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 32px}
+.head{background:var(--yel);color:var(--ink);border:4px solid var(--ink);box-shadow:6px 6px 0 var(--red);padding:14px 18px;margin-bottom:24px}
+h1{margin:0;font:400 clamp(48px,13vw,84px)/1 Bangers,Impact,sans-serif;letter-spacing:2px}
+.head p{margin:6px 0 0;font-weight:700;max-width:70ch}
+#tally{font:400 20px/1.2 Bangers,Impact,sans-serif;letter-spacing:.8px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 16px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
+.case{position:relative;display:block;background:var(--paper);color:var(--ink);border:4px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none}
+.case:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.case:focus-visible{outline:3px solid #7fd0ff;outline-offset:3px}
+.case img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-bottom:4px solid var(--ink)}
+.b{display:block;padding:8px 10px 12px}
+.k,.m{display:block}
+.k{font:400 15px/1.2 Bangers,Impact,sans-serif;letter-spacing:.8px;color:var(--red)}
+h2{margin:3px 0 5px;font:400 22px/1.08 Bangers,Impact,sans-serif;letter-spacing:.6px;overflow-wrap:break-word}
+.m{font-size:14px;line-height:1.3;font-weight:700}
+.pic{position:relative;display:block}
+.stamp{position:absolute;right:6px;bottom:10px;transform:rotate(-4deg);font:400 18px/1 Bangers,Impact,sans-serif;letter-spacing:.8px;border:3px solid var(--ink);padding:5px 8px;background:var(--yel)}
+.stamp.done{background:#3c7a3a;color:#fff}
+.note{margin:26px 0 0;font-size:14px}
+</style><meta name="theme-color" content="#1c2b33">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daderkaart">
+<link rel="apple-touch-icon" href="icoon-180.png">
+<link rel="icon" type="image/png" href="icoon-192.png">
+<link rel="manifest" href="app.webmanifest">
+<style>:root{--balk:#1c2b33}</style>
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="wrap">
+  <div class="head"><h1>Daderkaart</h1><p>Zet iedereen op de kaart: één persoon per rij en per kolom. Wie alleen was met het slachtoffer, is de dader.</p><div id="tally" aria-live="polite"></div></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Je voortgang wordt op dit toestel bewaard. Spelen kan zonder internet.</p>
+</div>
+<script>
+const CARDS = [{"nr": 1, "slug": "peperkoekenbos", "genre": "Sprookjes", "title": "Moord in het Peperkoekenbos", "n": 6, "victim": "Prins Kikkerbil", "sol": [2, 13, 23, 27, 34, 6], "key": "daderkaart-strip-v1"}, {"nr": 2, "slug": "bleekmoor", "genre": "Horror", "title": "De Laatste Nacht van Villa Bleekmoor", "n": 7, "victim": "Baron von Bleekmoor", "sol": [7, 31, 44, 1, 40, 27, 18], "key": "daderkaart-bleekmoor-v1"}, {"nr": 3, "slug": "draak", "genre": "Kerkers en draken", "title": "Herberg De Dobbelende Draak", "n": 7, "victim": "De Kerkermeester", "sol": [27, 40, 11, 30, 15, 42, 3], "key": "daderkaart-draak-v1"}, {"nr": 4, "slug": "ruimte", "genre": "Sciencefiction", "title": "Ruimtestation Koffiekoek-7", "n": 8, "victim": "Commandant Strak", "sol": [29, 6, 33, 23, 43, 12, 56, 50], "key": "daderkaart-ruimte-v1"}, {"nr": 5, "slug": "piraten", "genre": "Piraten", "title": "Muiterij op De Zoute Zeekoe", "n": 7, "victim": "Kapitein Goudtand", "sol": [20, 9, 26, 46, 1, 31, 35], "key": "daderkaart-piraten-v1"}, {"nr": 6, "slug": "speurder", "genre": "Speurder", "title": "De Zaak van de Zoekgeraakte Vergrootglazen", "n": 7, "victim": "Graaf Monokel van Glas", "sol": [33, 10, 15, 23, 42, 39, 6], "key": "daderkaart-speurder-v1"}, {"nr": 7, "slug": "graaf", "genre": "Vampier", "title": "Bloed, Zweet en Knoflook", "n": 7, "victim": "Graaf Nachtbijter", "sol": [47, 21, 6, 37, 10, 18, 29], "key": "daderkaart-graaf-v1"}, {"nr": 8, "slug": "monster", "genre": "Griezel", "title": "Het Monster van Zeven Stukken", "n": 7, "victim": "Dokter Naaiwerk", "sol": [38, 23, 13, 29, 0, 47, 18], "key": "daderkaart-monster-v1"}, {"nr": 9, "slug": "wonderland", "genre": "Wonderland", "title": "De Thee is Koud", "n": 7, "victim": "Koningin van Harten", "sol": [33, 2, 41, 11, 22, 17, 42], "key": "daderkaart-wonderland-v1"}, {"nr": 10, "slug": "nooitland", "genre": "Nooitland", "title": "Kapitein Bangerd Tikt Niet Meer", "n": 7, "victim": "Kapitein Bangerd", "sol": [11, 41, 0, 24, 29, 16, 47], "key": "daderkaart-nooitland-v1"}, {"nr": 11, "slug": "houtenklaas", "genre": "Houtsnijwerk", "title": "Lange Neuzen", "n": 7, "victim": "Meester Zaagsel", "sol": [18, 27, 1, 42, 10, 37, 33], "key": "daderkaart-houtenklaas-v1"}, {"nr": 12, "slug": "smaragd", "genre": "Sprookjesland", "title": "De Tovenaar van Ons", "n": 7, "victim": "Tovenaar Humbug", "sol": [29, 27, 10, 19, 44, 4, 35], "key": "daderkaart-smaragd-v1"}, {"nr": 13, "slug": "westen", "genre": "Wilde Westen", "title": "Schietpartij in Stoffig Gat", "n": 7, "victim": "Bankier Dollarmans", "sol": [23, 12, 29, 39, 17, 42, 6], "key": "daderkaart-westen-v1"}, {"nr": 14, "slug": "kerstgeest", "genre": "Kerstverhaal", "title": "Bah, Moord!", "n": 7, "victim": "Meneer Gierigaard", "sol": [9, 31, 20, 26, 43, 39, 0], "key": "daderkaart-kerstgeest-v1"}, {"nr": 15, "slug": "aapman", "genre": "Junglelegende", "title": "Aap Zat", "n": 7, "victim": "Lord Pommade", "sol": [46, 36, 24, 5, 16, 13, 28], "key": "daderkaart-aapman-v1"}, {"nr": 16, "slug": "goedkwaad", "genre": "Gotische griezel", "title": "Dokter Goed, Meneer Kwaad", "n": 7, "victim": "Sir Danvers Kakel", "sol": [4, 16, 26, 35, 13, 31, 43], "key": "daderkaart-goedkwaad-v1"}];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(c) {
+  let s; try { s = JSON.parse(localStorage.getItem(c.key)); } catch (e) {}
+  if (!s || !s.pos) return '';
+  if (c.sol.every((v, i) => s.pos[i] === v)) return 'done';
+  return Object.keys(s.pos).length || (s.marks || []).length ? 'busy' : '';
+}
+function draw() {
+  let solved = 0;
+  document.getElementById('grid').innerHTML = CARDS.map(c => {
+    const st = status(c); if (st === 'done') solved++;
+    return `<a class="case" href="${c.slug}/index.html"><span class="pic"><img src="${c.slug}/thumb.jpg" alt="">${st ? `<span class="stamp ${st}">${st === 'done' ? 'Opgelost' : 'Bezig'}</span>` : ''}</span><span class="b"><span class="k">Zaak ${c.nr} · ${esc(c.genre)}</span><h2>${esc(c.title)}</h2><span class="m">${c.n} personages. Slachtoffer: ${esc(c.victim)}</span></span></a>`;
+  }).join('');
+  document.getElementById('tally').textContent = `${solved} van ${CARDS.length} zaken opgelost`;
+}
+draw();
+addEventListener('pageshow', e => { if (e.persisted) draw(); });
+</script><script src="app.js"></script>
+</body></html>
